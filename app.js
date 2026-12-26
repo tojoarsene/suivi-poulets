@@ -475,5 +475,14 @@
 
   afficher(); plierSiRemplie(); centrerFrise();
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    const dejaInstallee = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!dejaInstallee) return;
+      // Les saisies sont déjà enregistrées : on recharge, sauf si quelqu'un est en train d'écrire.
+      if (document.activeElement && document.activeElement.matches('input, select')) dire('Nouvelle version prête. Elle apparaîtra à la prochaine ouverture.');
+      else location.reload();
+    });
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
 })();

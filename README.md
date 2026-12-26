@@ -58,7 +58,7 @@ git commit -m "Description du changement"
 git push
 ```
 
-L'application affiche d'abord sa copie locale et se met à jour en arrière-plan : la nouvelle version apparaît à une ouverture suivante.
+**Avant chaque envoi, augmente `VERSION` dans `sw.js`** : c'est ce qui dit aux téléphones de télécharger la nouvelle version. Sans cela, ils gardent l'ancienne.
 
 ## Où sont les données ?
 
