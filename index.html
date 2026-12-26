@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fisy fanaraha-maso · Suivi poulets de chair</title>
 <meta name="description" content="Suivi quotidien d'un lot de poulets de chair : mortalité, aliment, poids et IC comparés au standard, de 0 à 40 jours.">
-<meta name="theme-color" content="#f5bd1f">
+<meta name="theme-color" content="#13201c">
+<script>try { if (localStorage.getItem('suivi-poulets-de-chair/theme') === 'clair') document.documentElement.dataset.theme = 'clair'; } catch (e) {}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.png">
@@ -14,20 +15,22 @@
 <body>
 <header class="bandeau">
   <div class="cadre">
-    <h1>Fisy fanaraha-maso <small>Suivi poulets de chair</small></h1>
+    <h1><svg viewBox="0 0 512 512" aria-hidden="true"><path d="M256 92c78 0 132 110 132 194 0 78-58 134-132 134s-132-56-132-134c0-84 54-194 132-194z" fill="var(--accent)"/><path d="M172 330l56-48 42 26 74-86" fill="none" stroke="var(--fond)" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Fisy fanaraha-maso <small>Suivi poulets de chair</small></span></h1>
     <div class="lots">
-      <label for="choix-lot">Lot affiché</label>
-      <select id="choix-lot"></select>
+      <select id="choix-lot" aria-label="Lot affiché"></select>
       <button type="button" id="nouveau-lot">Nouveau lot</button>
+      <button type="button" id="theme"></button>
     </div>
   </div>
 </header>
 
 <main class="cadre">
-  <p id="message" class="message" role="status" hidden></p>
-
-  <section aria-labelledby="t-fiche">
-    <h2 id="t-fiche">Fiche du lot</h2>
+  <section id="fiche" aria-labelledby="t-fiche">
+    <div class="titre">
+      <h2 id="t-fiche">Fiche du lot</h2>
+      <p id="resume"></p>
+      <button type="button" id="plier" aria-controls="entete"></button>
+    </div>
     <div class="champs" id="entete">
       <label><span>Ferme</span><input data-champ="ferme" autocomplete="off"></label>
       <label><span>Souche</span><input data-champ="souche" autocomplete="off"></label>
@@ -37,6 +40,11 @@
     </div>
   </section>
 
+  <div class="frise-bloc">
+    <nav class="frise" id="frise" aria-label="Choisir un jour"></nav>
+    <p class="discret"><span class="cle" style="background:var(--ok)"></span>saisi<span class="cle" style="background:var(--reel)"></span>saisi avec pesée<span class="cle" style="background:var(--trait-fort)"></span>vide</p>
+  </div>
+
   <div class="duo">
     <section class="saisie" aria-labelledby="t-saisie">
       <div class="jour">
@@ -45,7 +53,12 @@
         <button type="button" id="jour-suiv" aria-label="Jour suivant">›</button>
       </div>
       <div class="champs une" id="quotidien">
-        <label><span>Morts du jour <i lang="mg">Maty, andro</i></span><input data-champ="morts" inputmode="numeric" autocomplete="off"></label>
+        <div class="compteur">
+          <label for="q-morts"><span>Morts du jour <i lang="mg">Maty, andro</i></span></label>
+          <button type="button" data-pas="-1" aria-label="Un mort de moins">−</button>
+          <input id="q-morts" data-champ="morts" inputmode="numeric" autocomplete="off">
+          <button type="button" data-pas="1" aria-label="Un mort de plus">+</button>
+        </div>
         <label><span>Aliment distribué, en kg <i lang="mg">Sakafo zaraina</i></span><input data-champ="aliment" inputmode="decimal" autocomplete="off" aria-describedby="repere"></label>
         <p id="repere" class="repere"></p>
         <label><span>Pesée moyenne, en g (facultatif) <i lang="mg">Lanja</i></span><input data-champ="poids" inputmode="decimal" autocomplete="off"></label>
@@ -117,7 +130,7 @@
     <h2 id="t-fichiers">Sauvegarde et partage</h2>
     <p>Les données restent dans ce navigateur. Exporte une sauvegarde régulièrement : vider le navigateur ou changer de téléphone les efface.</p>
     <div class="actions">
-      <button type="button" id="exp-json">Sauvegarder tous les lots (JSON)</button>
+      <button type="button" id="exp-json" class="principal">Sauvegarder tous les lots (JSON)</button>
       <button type="button" id="exp-csv">Exporter ce lot (CSV, Excel)</button>
       <button type="button" id="importer">Importer un fichier</button>
       <button type="button" id="imprimer">Imprimer ou PDF</button>
@@ -126,6 +139,7 @@
     <input type="file" id="fichier" accept=".json,.csv,application/json,text/csv" hidden>
   </section>
 </main>
+<p id="message" class="message" role="status" hidden></p>
 <script src="calculs.js"></script>
 <script src="app.js"></script>
 </body>

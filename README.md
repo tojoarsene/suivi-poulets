@@ -108,6 +108,10 @@ La section « Conseils pour ce lot » classe les actions par urgence et rappelle
 
 Les seuils sont des choix de départ, réunis dans `SEUILS` (`calculs.js`) : fais-les valider par ton vétérinaire ou ton technicien. S'il manque des jours d'aliment, les conseils sur l'aliment et l'IC sont suspendus.
 
+## Thème
+
+Sombre par défaut. Le bouton « Mode clair » en haut de page sert en plein soleil ; le choix est mémorisé. L'impression est toujours sur fond blanc.
+
 ## Limites
 
 - Les ventes ou retraits de poulets en cours de lot ne sont pas gérés : l'effectif vivant ne baisse qu'avec les morts.

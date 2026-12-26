@@ -91,7 +91,48 @@
   }
   const AIDE = { morts: 'il faut un nombre entier.', aliment: 'il faut un nombre, par exemple 12,5.', poids: 'il faut un nombre en grammes, par exemple 480.' };
 
-  function allerAu(a) { jour = Math.min(C.AGE_MAX, Math.max(0, a)); afficher(); }
+  /* ---------- Frise des jours, fiche repliable, thème ---------- */
+  const frise = [];
+  function construireFrise() {
+    for (let a = 0; a <= C.AGE_MAX; a++) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = a;
+      b.addEventListener('click', () => allerAu(a));
+      frise.push(b);
+    }
+    $('#frise').append(...frise);
+  }
+  function afficherFrise(l) {
+    const auj = l.date ? C.ageAu(l.date, aujourdhui()) : null;
+    frise.forEach((b, a) => {
+      const j = l.jours[a] || {}, saisi = j.morts != null || j.aliment != null || j.poids != null;
+      b.className = [saisi && 'saisi', j.poids != null && 'pese', a === auj && 'auj'].filter(Boolean).join(' ');
+      b.setAttribute('aria-label', `Jour ${a}${saisi ? ', saisi' : ', vide'}${j.poids != null ? ', avec pesée' : ''}${a === auj ? ", aujourd'hui" : ''}`);
+      if (a === jour) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+    });
+  }
+  function centrerFrise() {
+    const f = $('#frise'), b = frise[jour];
+    f.scrollLeft = b.offsetLeft - f.offsetLeft - (f.clientWidth - b.offsetWidth) / 2;
+  }
+
+  let replie = false;
+  function plier(oui) {
+    replie = oui;
+    $('#fiche').classList.toggle('replie', oui);
+    $('#plier').textContent = oui ? 'Modifier' : 'Replier';
+    $('#plier').setAttribute('aria-expanded', String(!oui));
+  }
+  const plierSiRemplie = () => plier(!!(lot().date && lot().effectif));
+
+  const CLE_THEME = 'suivi-poulets-de-chair/theme';
+  function poserTheme(clair) {
+    if (clair) document.documentElement.dataset.theme = 'clair'; else delete document.documentElement.dataset.theme;
+    $('#theme').textContent = clair ? 'Mode sombre' : 'Mode clair';
+    $('meta[name=theme-color]').content = clair ? '#ffffff' : '#13201c';
+  }
+
+  function allerAu(a) { jour = Math.min(C.AGE_MAX, Math.max(0, a)); afficher(); centrerFrise(); }
 
   /* ---------- Affichage ---------- */
   const COLS = [ // [clé, classe, rendu]
@@ -186,6 +227,8 @@
       }
     });
 
+    $('#resume').textContent = [l.ferme, l.souche, l.effectif ? nb(l.effectif) + ' poulets' : '', l.date ? 'entrés le ' + dateFR(l.date) : ''].filter(Boolean).join(' · ');
+    afficherFrise(l);
     afficherBilan(l);
     afficherConseils(l);
     dessiner();
@@ -271,7 +314,7 @@
       for (let k = 0; k <= Math.round(haut / p); k++) {
         const v = k * p, t = svg('text', { x: m.g - 6, y: y(v) + 4, 'text-anchor': 'end' });
         t.textContent = v.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
-        s.append(svg('line', { x1: m.g, x2: W - m.d, y1: y(v), y2: y(v), stroke: k ? '#e1e6e3' : '#8b968f' }), t);
+        s.append(svg('line', { x1: m.g, x2: W - m.d, y1: y(v), y2: y(v), stroke: k ? 'var(--trait)' : 'var(--trait-fort)' }), t);
       }
       for (let a = 0; a <= 40; a += 10) {
         const t = svg('text', { x: x(a), y: H - m.b + 16, 'text-anchor': 'middle' }); t.textContent = a; s.append(t);
@@ -279,12 +322,14 @@
       const ta = svg('text', { x: (m.g + W - m.d) / 2, y: H - 3, 'text-anchor': 'middle' }); ta.textContent = 'Âge en jours'; s.append(ta);
 
       const trait = (d, extra) => svg('path', Object.assign({ d, fill: 'none', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, extra));
-      s.append(trait(trace(g.std), { stroke: '#7a857e' }));
-      if (g.est) s.append(trait(trace(g.est), { stroke: '#1f66c1', 'stroke-dasharray': '2 5' }));
-      if (!g.est) s.append(trait(trace(g.reel), { stroke: '#1f66c1' })); // poids : la pesée est un point, l'estimation relie
-      if (g.points) for (const l of L) if (g.reel(l) !== null) s.append(svg('circle', { cx: x(l.age), cy: y(g.reel(l)), r: 4.5, fill: '#1f66c1', stroke: '#fff', 'stroke-width': 2 }));
+      const remplis = L.filter(l => (g.est || g.reel)(l) !== null); // voile léger sous la courbe du lot
+      if (!g.points || g.est) if (remplis.length > 1) s.append(svg('path', { d: trace(g.est || g.reel) + `L${x(remplis[remplis.length - 1].age)} ${y(0)}L${x(remplis[0].age)} ${y(0)}Z`, fill: 'var(--reel)', opacity: 0.1 }));
+      s.append(trait(trace(g.std), { stroke: 'var(--courbe-std)' }));
+      if (g.est) s.append(trait(trace(g.est), { stroke: 'var(--reel)', 'stroke-dasharray': '2 5' }));
+      if (!g.est) s.append(trait(trace(g.reel), { stroke: 'var(--reel)' })); // poids : la pesée est un point, l'estimation relie
+      if (g.points) for (const l of L) if (g.reel(l) !== null) s.append(svg('circle', { cx: x(l.age), cy: y(g.reel(l)), r: 4.5, fill: 'var(--reel)', stroke: 'var(--papier)', 'stroke-width': 2 }));
 
-      const curseur = svg('line', { y1: m.h, y2: H - m.b, stroke: '#1d2420', visibility: 'hidden' });
+      const curseur = svg('line', { y1: m.h, y2: H - m.b, stroke: 'var(--encre)', visibility: 'hidden' });
       s.append(curseur);
       const bulle = document.createElement('div'); bulle.className = 'bulle'; bulle.hidden = true;
       const montrer = e => {
@@ -308,12 +353,12 @@
       const leg = document.createElement('div'); leg.className = 'legende';
       const cle = (nom, attrs, point) => {
         const sp = document.createElement('span'), i = svg('svg', { viewBox: '0 0 24 10', 'aria-hidden': 'true' }, svg('line', Object.assign({ x1: 1, x2: 23, y1: 5, y2: 5, 'stroke-width': 2 }, attrs)));
-        if (point) i.append(svg('circle', { cx: 12, cy: 5, r: 4, fill: '#1f66c1' }));
+        if (point) i.append(svg('circle', { cx: 12, cy: 5, r: 4, fill: 'var(--reel)' }));
         sp.append(i, nom); return sp;
       };
-      leg.append(cle(g.nom, { stroke: g.est ? 'none' : '#1f66c1' }, g.points));
-      if (g.est) leg.append(cle('Estimé', { stroke: '#1f66c1', 'stroke-dasharray': '2 5' }));
-      leg.append(cle('Standard', { stroke: '#7a857e' }));
+      leg.append(cle(g.nom, { stroke: g.est ? 'none' : 'var(--reel)' }, g.points));
+      if (g.est) leg.append(cle('Estimé', { stroke: 'var(--reel)', 'stroke-dasharray': '2 5' }));
+      leg.append(cle('Standard', { stroke: 'var(--courbe-std)' }));
       f.replaceChildren(cap, leg, s, bulle);
     }
   }
@@ -353,7 +398,7 @@
       // retire le lot vide de départ s'il n'a jamais servi
       etat.lots = etat.lots.filter(x => x.id === dernierId || Object.keys(x.jours).length || x.ferme || x.lot || x.date || x.effectif);
       etat.actif = dernierId;
-      enregistrer(); jour = jourParDefaut(); afficher();
+      enregistrer(); jour = jourParDefaut(); afficher(); plierSiRemplie(); centrerFrise();
       dire(faits > 1 ? `${faits} lots importés.` : 'Lot importé.');
     } catch (e) {
       dire(`Import impossible : ${e instanceof SyntaxError ? 'le fichier JSON est abîmé' : e.message}. Tes données n'ont pas changé.`);
@@ -363,6 +408,8 @@
   /* ---------- Démarrage ---------- */
   etat = charger();
   construireTable();
+  construireFrise();
+  poserTheme(document.documentElement.dataset.theme === 'clair');
   jour = jourParDefaut();
 
   document.querySelectorAll('#entete input').forEach(i => {
@@ -385,13 +432,24 @@
     i.addEventListener('input', () => saisirJour(jour, c, i));
     i.addEventListener('blur', () => quitter(i, (lot().jours[jour] || {})[c], AIDE[c]));
   });
+  document.querySelectorAll('[data-pas]').forEach(b => b.addEventListener('click', () => {
+    const i = $('#q-morts');
+    i.value = Math.max(0, ((lot().jours[jour] || {}).morts || 0) + Number(b.dataset.pas));
+    saisirJour(jour, 'morts', i);
+  }));
+  $('#plier').addEventListener('click', () => plier(!replie));
+  $('#theme').addEventListener('click', () => {
+    const clair = document.documentElement.dataset.theme !== 'clair';
+    poserTheme(clair);
+    try { localStorage.setItem(CLE_THEME, clair ? 'clair' : 'sombre'); } catch (e) { /* choix non mémorisé */ }
+  });
   $('#jour-prec').addEventListener('click', () => allerAu(jour - 1));
   $('#jour-suiv').addEventListener('click', () => allerAu(jour + 1));
-  $('#choix-lot').addEventListener('change', e => { etat.actif = e.target.value; enregistrer(); jour = jourParDefaut(); afficher(); });
+  $('#choix-lot').addEventListener('change', e => { etat.actif = e.target.value; enregistrer(); jour = jourParDefaut(); afficher(); plierSiRemplie(); centrerFrise(); });
   $('#nouveau-lot').addEventListener('click', () => {
     const l = lotVide(lot());
     etat.lots.push(l); etat.actif = l.id; jour = 0;
-    enregistrer(); afficher();
+    enregistrer(); afficher(); plier(false); centrerFrise();
     $('#entete [data-champ=lot]').focus();
   });
   $('#supprimer').addEventListener('click', () => {
@@ -399,7 +457,7 @@
     etat.lots = etat.lots.filter(l => l.id !== etat.actif);
     if (!etat.lots.length) etat.lots.push(lotVide());
     etat.actif = etat.lots[0].id;
-    enregistrer(); jour = jourParDefaut(); afficher(); dire('Lot supprimé.');
+    enregistrer(); jour = jourParDefaut(); afficher(); plierSiRemplie(); centrerFrise(); dire('Lot supprimé.');
   });
   $('#exp-json').addEventListener('click', () => telecharger(`suivi-poulets-${aujourdhui()}.json`, JSON.stringify({ application: 'suivi-poulets', version: 1, lots: etat.lots }, null, 2), 'application/json'));
   $('#exp-csv').addEventListener('click', () => {
@@ -413,9 +471,9 @@
   // Deux onglets ouverts : on reprend la version la plus récente au lieu de l'écraser.
   window.addEventListener('storage', e => { if (e.key === CLE && e.newValue) { etat = charger(); afficher(); } });
   let largeur = innerWidth;
-  window.addEventListener('resize', () => { if (innerWidth !== largeur) { largeur = innerWidth; dessiner(); } });
+  window.addEventListener('resize', () => { if (innerWidth !== largeur) { largeur = innerWidth; dessiner(); centrerFrise(); } });
 
-  afficher();
+  afficher(); plierSiRemplie(); centrerFrise();
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

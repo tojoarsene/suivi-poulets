@@ -1,5 +1,5 @@
 /* Hors ligne : on sert la copie locale tout de suite et on la met à jour en arrière-plan. */
-const CACHE = 'suivi-poulets-v2';
+const CACHE = 'suivi-poulets-v3';
 const FICHIERS = ['./', 'index.html', 'styles.css', 'calculs.js', 'app.js', 'manifest.webmanifest', 'icon.svg', 'icon.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(
