@@ -1,0 +1,190 @@
+{
+ "application": "suivi-poulets",
+ "version": 1,
+ "lots": [
+  {
+   "id": "exemple",
+   "ferme": "EXEMPLE (données fictives)",
+   "souche": "Cobb 500",
+   "date": "2026-11-20",
+   "effectif": 500,
+   "lot": "DEMO",
+   "jours": {
+    "0": {
+     "morts": 0,
+     "aliment": 0,
+     "poids": 38,
+     "note": ""
+    },
+    "1": {
+     "morts": 1,
+     "aliment": 7.1,
+     "poids": null,
+     "note": ""
+    },
+    "2": {
+     "morts": 1,
+     "aliment": 8.2,
+     "poids": null,
+     "note": ""
+    },
+    "3": {
+     "morts": 0,
+     "aliment": 10.3,
+     "poids": null,
+     "note": ""
+    },
+    "4": {
+     "morts": 1,
+     "aliment": 12.5,
+     "poids": null,
+     "note": ""
+    },
+    "5": {
+     "morts": 0,
+     "aliment": 14.2,
+     "poids": null,
+     "note": ""
+    },
+    "6": {
+     "morts": 0,
+     "aliment": 15.8,
+     "poids": null,
+     "note": ""
+    },
+    "7": {
+     "morts": 0,
+     "aliment": 16.8,
+     "poids": 185,
+     "note": "Vaccin (exemple)"
+    },
+    "8": {
+     "morts": 1,
+     "aliment": 19.3,
+     "poids": null,
+     "note": ""
+    },
+    "9": {
+     "morts": 0,
+     "aliment": 20.8,
+     "poids": null,
+     "note": ""
+    },
+    "10": {
+     "morts": 0,
+     "aliment": 23.9,
+     "poids": null,
+     "note": ""
+    },
+    "11": {
+     "morts": 0,
+     "aliment": 26.5,
+     "poids": null,
+     "note": ""
+    },
+    "12": {
+     "morts": 1,
+     "aliment": 28.8,
+     "poids": null,
+     "note": ""
+    },
+    "13": {
+     "morts": 0,
+     "aliment": 31.6,
+     "poids": null,
+     "note": ""
+    },
+    "14": {
+     "morts": 0,
+     "aliment": 34.3,
+     "poids": 463,
+     "note": ""
+    },
+    "15": {
+     "morts": 0,
+     "aliment": 37.6,
+     "poids": null,
+     "note": ""
+    },
+    "16": {
+     "morts": 1,
+     "aliment": 39,
+     "poids": null,
+     "note": ""
+    },
+    "17": {
+     "morts": 3,
+     "aliment": 41.6,
+     "poids": null,
+     "note": "Coup de froid la nuit (exemple)"
+    },
+    "18": {
+     "morts": 1,
+     "aliment": 44.7,
+     "poids": null,
+     "note": ""
+    },
+    "19": {
+     "morts": 0,
+     "aliment": 47.6,
+     "poids": null,
+     "note": ""
+    },
+    "20": {
+     "morts": 0,
+     "aliment": 50.9,
+     "poids": null,
+     "note": ""
+    },
+    "21": {
+     "morts": 0,
+     "aliment": 55.5,
+     "poids": 883,
+     "note": ""
+    },
+    "22": {
+     "morts": 1,
+     "aliment": 55.9,
+     "poids": null,
+     "note": ""
+    },
+    "23": {
+     "morts": 0,
+     "aliment": 59.3,
+     "poids": null,
+     "note": ""
+    },
+    "24": {
+     "morts": 0,
+     "aliment": 60.8,
+     "poids": null,
+     "note": ""
+    },
+    "25": {
+     "morts": 0,
+     "aliment": 63,
+     "poids": null,
+     "note": ""
+    },
+    "26": {
+     "morts": 1,
+     "aliment": 67,
+     "poids": null,
+     "note": ""
+    },
+    "27": {
+     "morts": 0,
+     "aliment": 72.8,
+     "poids": null,
+     "note": ""
+    },
+    "28": {
+     "morts": 0,
+     "aliment": 71.3,
+     "poids": 1433,
+     "note": ""
+    }
+   }
+  }
+ ]
+}

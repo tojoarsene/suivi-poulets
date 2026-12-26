@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fisy fanaraha-maso · Suivi poulets de chair</title>
+<meta name="description" content="Suivi quotidien d'un lot de poulets de chair : mortalité, aliment, poids et IC comparés au standard, de 0 à 40 jours.">
+<meta name="theme-color" content="#f5bd1f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="bandeau">
+  <div class="cadre">
+    <h1>Fisy fanaraha-maso <small>Suivi poulets de chair</small></h1>
+    <div class="lots">
+      <label for="choix-lot">Lot affiché</label>
+      <select id="choix-lot"></select>
+      <button type="button" id="nouveau-lot">Nouveau lot</button>
+    </div>
+  </div>
+</header>
+
+<main class="cadre">
+  <p id="message" class="message" role="status" hidden></p>
+
+  <section aria-labelledby="t-fiche">
+    <h2 id="t-fiche">Fiche du lot</h2>
+    <div class="champs" id="entete">
+      <label><span>Ferme</span><input data-champ="ferme" autocomplete="off"></label>
+      <label><span>Souche</span><input data-champ="souche" autocomplete="off"></label>
+      <label><span>Lot n°</span><input data-champ="lot" autocomplete="off"></label>
+      <label><span>Date d'entrée <i lang="mg">Daty nidirana</i></span><input data-champ="date" type="date"></label>
+      <label><span>Effectif initial <i lang="mg">Isa nidirana</i></span><input data-champ="effectif" inputmode="numeric" autocomplete="off"></label>
+    </div>
+  </section>
+
+  <div class="duo">
+    <section class="saisie" aria-labelledby="t-saisie">
+      <div class="jour">
+        <button type="button" id="jour-prec" aria-label="Jour précédent">‹</button>
+        <h2 id="t-saisie"><span id="jour-titre">Jour 0</span><small id="jour-date"></small></h2>
+        <button type="button" id="jour-suiv" aria-label="Jour suivant">›</button>
+      </div>
+      <div class="champs une" id="quotidien">
+        <label><span>Morts du jour <i lang="mg">Maty, andro</i></span><input data-champ="morts" inputmode="numeric" autocomplete="off"></label>
+        <label><span>Aliment distribué, en kg <i lang="mg">Sakafo zaraina</i></span><input data-champ="aliment" inputmode="decimal" autocomplete="off" aria-describedby="repere"></label>
+        <p id="repere" class="repere"></p>
+        <label><span>Pesée moyenne, en g (facultatif) <i lang="mg">Lanja</i></span><input data-champ="poids" inputmode="decimal" autocomplete="off"></label>
+        <label><span>Remarque <i lang="mg">Fanamarinana</i></span><input data-champ="note" autocomplete="off" maxlength="300"></label>
+      </div>
+      <p class="discret" id="etat-sauvegarde">Chaque saisie est enregistrée automatiquement sur cet appareil.</p>
+    </section>
+
+    <section class="bilan" aria-labelledby="t-bilan">
+      <h2 id="t-bilan">Situation du lot</h2>
+      <dl id="indicateurs"></dl>
+      <ul id="alertes" class="alertes"></ul>
+    </section>
+  </div>
+
+  <section class="conseils" aria-labelledby="t-conseils">
+    <h2 id="t-conseils">Conseils pour ce lot</h2>
+    <div id="conseils"></div>
+    <p class="discret">Conseils calculés à partir de tes saisies. Ils ne remplacent pas ton vétérinaire ou ton technicien.</p>
+  </section>
+
+  <section class="courbes" aria-labelledby="t-courbes">
+    <h2 id="t-courbes">Courbes</h2>
+    <div class="grille-courbes">
+      <figure id="g-poids"></figure>
+      <figure id="g-mortalite"></figure>
+      <figure id="g-ic"></figure>
+    </div>
+  </section>
+
+  <section class="registre" aria-labelledby="t-table">
+    <h2 id="t-table">Fiche complète, jour par jour</h2>
+    <div class="defile" tabindex="0" role="region" aria-labelledby="t-table">
+      <table id="table">
+        <thead>
+          <tr>
+            <th rowspan="2" scope="col" class="colle">Âge<i lang="mg">Taona</i></th>
+            <th rowspan="2" scope="col">Date<i lang="mg">Daty</i></th>
+            <th colspan="6" scope="colgroup">Mortalité <i lang="mg">Maty</i></th>
+            <th colspan="4" scope="colgroup">Aliment <i lang="mg">Sakafo zaraina</i></th>
+            <th colspan="4" scope="colgroup">Poids moyen, g <i lang="mg">Lanja</i></th>
+            <th colspan="2" scope="colgroup">IC</th>
+            <th rowspan="2" scope="col">Remarque<i lang="mg">Fanamarinana</i></th>
+          </tr>
+          <tr>
+            <th scope="col">Jour<i lang="mg">Andro</i></th><th scope="col">Cumul<i lang="mg">Tamba</i></th>
+            <th scope="col">Jour %</th><th scope="col">Cumul %<i lang="mg">Tena izy</i></th><th scope="col">Stand. %</th>
+            <th scope="col">Vivants<i lang="mg">Isa velona</i></th>
+            <th scope="col">Stand. g/oiseau</th><th scope="col">Réel g/oiseau</th><th scope="col">Jour kg<i lang="mg">Tena izy</i></th><th scope="col">Cumul kg<i lang="mg">Tambatra</i></th>
+            <th scope="col">Stand.</th><th scope="col">Pesée<i lang="mg">Tena izy</i></th><th scope="col">Estimé</th><th scope="col">Écart %</th>
+            <th scope="col">Stand.</th><th scope="col">Réel<i lang="mg">Tena izy</i></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <details class="methode">
+      <summary>Comment les chiffres sont calculés</summary>
+      <ul>
+        <li><b>Mortalité</b> : cumul des morts ÷ effectif initial, comparé au standard. Le taux du jour est rapporté aux vivants du matin.</li>
+        <li><b>IC réel</b> : aliment cumulé ÷ (vivants × poids pesé). Il n'apparaît que les jours de pesée.</li>
+        <li><b>Poids estimé</b> (sans pesée) : aliment cumulé ÷ (vivants × IC standard). Après une première pesée, l'IC standard est corrigé de l'écart constaté ce jour-là.</li>
+        <li><b>Couleurs</b> : mortalité, vert jusqu'au standard, orange jusqu'à 1 point au-dessus, rouge au-delà. Poids, vert jusqu'à 3 % sous le standard, orange jusqu'à 10 %, rouge au-delà. IC, vert jusqu'à 5 % au-dessus, orange jusqu'à 10 %, rouge au-delà.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="fichiers" aria-labelledby="t-fichiers">
+    <h2 id="t-fichiers">Sauvegarde et partage</h2>
+    <p>Les données restent dans ce navigateur. Exporte une sauvegarde régulièrement : vider le navigateur ou changer de téléphone les efface.</p>
+    <div class="actions">
+      <button type="button" id="exp-json">Sauvegarder tous les lots (JSON)</button>
+      <button type="button" id="exp-csv">Exporter ce lot (CSV, Excel)</button>
+      <button type="button" id="importer">Importer un fichier</button>
+      <button type="button" id="imprimer">Imprimer ou PDF</button>
+      <button type="button" id="supprimer" class="danger">Supprimer ce lot</button>
+    </div>
+    <input type="file" id="fichier" accept=".json,.csv,application/json,text/csv" hidden>
+  </section>
+</main>
+<script src="calculs.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
